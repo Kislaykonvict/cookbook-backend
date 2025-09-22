@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Cuisine {
+  INDIAN
+  ITALIAN
+  CHINESE
+  MEXICAN
+  FRENCH
+  JAPANESE
+  MEDITERRANEAN
+  OTHER
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum Unit {
+  GRAM
+  KG
+  ML
+  L
+  CUP
+  TBSP
+  TSP
+  PIECE
+  PINCH
+  OTHER
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  bio       String?
+  avatarUrl String?
+  role      UserRole @default(USER)
+
+  recipes   Recipe[]   @relation("authorRecipes")
+  ratings   Rating[]
+  comments  Comment[]
+  favorites Favorite[]
+  followers Follow[]   @relation("followers")
+  following Follow[]   @relation("following")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  follower    User     @relation("following", fields: [followerId], references: [id])
+  followerId  String
+  following   User     @relation("followers", fields: [followingId], references: [id])
+  followingId String
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+}
+
+model Recipe {
+  id          String      @id @default(cuid())
+  author      User        @relation("authorRecipes", fields: [authorId], references: [id])
+  authorId    String
+  title       String
+  slug        String      @unique
+  description String?
+  cuisine     Cuisine?
+  difficulty  Difficulty?
+  prepTime    Int? // minutes
+  cookTime    Int? // minutes
+  servings    Int?
+  isPublic    Boolean     @default(true)
+  publishedAt DateTime?
+
+  images        RecipeImage[]
+  instructions  Instruction[]
+  ingredients   RecipeIngredient[]
+  ratings       Rating[]
+  comments      Comment[]
+  tags          RecipeTag[]
+  favorites     Favorite[]
+  aiSuggestions AISuggestion[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model Ingredient {
+  id             String             @id @default(cuid())
+  name           String             @unique
+  normalizedName String             @unique
+  recipes        RecipeIngredient[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipe       Recipe     @relation(fields: [recipeId], references: [id])
+  recipeId     String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId String
+  quantity     Float?
+  unit         Unit?
+  note         String?
+
+  @@unique([recipeId, ingredientId])
+  @@index([ingredientId])
+}
+
+model Instruction {
+  id         String  @id @default(cuid())
+  recipe     Recipe  @relation(fields: [recipeId], references: [id])
+  recipeId   String
+  stepNumber Int
+  content    String
+  imageUrl   String?
+
+  @@unique([recipeId, stepNumber])
+  @@index([recipeId])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id])
+  recipeId  String
+  score     Int
+  review    String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+}
+
+model Comment {
+  id       String @id @default(cuid())
+  user     User   @relation(fields: [userId], references: [id])
+  userId   String
+  recipe   Recipe @relation(fields: [recipeId], references: [id])
+  recipeId String
+
+  parent   Comment?  @relation("CommentParent", fields: [parentId], references: [id])
+  parentId String?
+  children Comment[] @relation("CommentParent")
+
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([recipeId])
+}
+
+model Tag {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  recipes   RecipeTag[]
+  createdAt DateTime    @default(now())
+}
+
+model RecipeTag {
+  id       String @id @default(cuid())
+  recipe   Recipe @relation(fields: [recipeId], references: [id])
+  recipeId String
+  tag      Tag    @relation(fields: [tagId], references: [id])
+  tagId    String
+
+  @@unique([recipeId, tagId])
+}
+
+model RecipeImage {
+  id        String   @id @default(cuid())
+  recipe    Recipe   @relation(fields: [recipeId], references: [id])
+  recipeId  String
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id])
+  recipeId  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+  @@index([userId])
+}
+
+model AISuggestion {
+  id        String   @id @default(cuid())
+  recipe    Recipe   @relation(fields: [recipeId], references: [id])
+  recipeId  String
+  provider  String
+  prompt    String
+  content   String
+  createdAt DateTime @default(now())
+}
