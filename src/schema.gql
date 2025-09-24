@@ -1,0 +1,101 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthUser {
+  avatarUrl: String
+  bio: String
+  createdAt: DateTime!
+  email: String!
+  id: String!
+  role: UserRole!
+  updatedAt: DateTime!
+  username: String!
+}
+
+input CreateRecipeInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreateUserInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type LoginResponse {
+  accessToken: String!
+  user: AuthUser!
+}
+
+type Mutation {
+  createRecipe(createRecipeInput: CreateRecipeInput!): Recipe!
+  createUser(createUserInput: CreateUserInput!): User!
+  login(input: LoginInput!): LoginResponse!
+  register(input: RegisterInput!): RegisterResponse!
+  removeRecipe(id: Int!): Recipe!
+  removeUser(id: Int!): User!
+  updateRecipe(updateRecipeInput: UpdateRecipeInput!): Recipe!
+  updateUser(updateUserInput: UpdateUserInput!): User!
+}
+
+type Query {
+  me: AuthUser!
+  recipe(id: Int!): Recipe!
+  recipes: [Recipe!]!
+  user(id: Int!): User!
+}
+
+type Recipe {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+  username: String!
+}
+
+type RegisterResponse {
+  avatarUrl: String
+  bio: String
+  createdAt: DateTime!
+  email: String!
+  id: String!
+  role: UserRole!
+  updatedAt: DateTime!
+  username: String!
+}
+
+input UpdateRecipeInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+input UpdateUserInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+type User {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}

@@ -1,0 +1,240 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthUser {
+  id: String!
+  username: String!
+  email: String!
+  bio: String
+  avatarUrl: String
+  role: UserRole!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type LoginResponse {
+  accessToken: String!
+  user: AuthUser!
+}
+
+type RegisterResponse {
+  id: String!
+  username: String!
+  email: String!
+  bio: String
+  avatarUrl: String
+  role: UserRole!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type UserResponse {
+  id: ID!
+  username: String!
+  email: String!
+  bio: String
+  avatarUrl: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type RecipeIngredientResponse {
+  id: ID!
+  name: String!
+  quantity: Float
+  unit: String
+  note: String
+}
+
+type InstructionResponse {
+  id: ID!
+  description: String!
+  step: Int!
+}
+
+type CommentResponse {
+  id: ID!
+  content: String!
+  author: UserResponse!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type RecipeResponse {
+  id: ID!
+  title: String!
+  description: String
+  prepTime: Int
+  cookTime: Int
+  servings: Int
+  images: [RecipeImageResponse!]
+  tags: [TagResponse!]
+  ingredients: [RecipeIngredientResponse!]!
+  instructions: [InstructionResponse!]!
+  comments: [CommentResponse!]
+  averageRating: Float
+  ratingCount: Int!
+  favoriteCount: Int!
+  author: UserResponse!
+  isPublic: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type RecipeImageResponse {
+  id: ID!
+  url: String!
+  order: Int!
+}
+
+type TagResponse {
+  id: ID!
+  name: String!
+}
+
+type PaginatedRecipes {
+  items: [RecipeResponse!]!
+  total: Int!
+  page: Int!
+  pageSize: Int!
+}
+
+type RecipeRatingResponse {
+  id: ID!
+  value: Int!
+  user: UserResponse!
+  createdAt: DateTime!
+}
+
+type Query {
+  me: AuthUser!
+  myFollowers: [UserResponse!]!
+  myFollowing: [UserResponse!]!
+  userFollowers(userId: String!): [UserResponse!]!
+  userFollowing(userId: String!): [UserResponse!]!
+  mySavedRecipeIds: [String!]!
+  recipe(id: String!): RecipeResponse!
+  recipes(filter: RecipeFilterInput, pagination: PaginationInput): PaginatedRecipes!
+  getUserRating(recipeId: String!): RecipeRatingResponse
+  recipeComments(recipeId: String!): [CommentResponse!]!
+  popularRecipes(limit: Int): [RecipeResponse!]!
+  recipesByIngredients(ingredients: [String!]!, limit: Int): [RecipeResponse!]!
+  userFeed(limit: Int): [RecipeResponse!]!
+  recommendedRecipes(limit: Int): [RecipeResponse!]!
+}
+
+input RecipeFilterInput {
+  search: String
+  ingredientIds: [String!]
+  tagIds: [String!]
+  authorId: String
+  minRating: Float
+  isPublic: Boolean
+  orderBy: String
+  orderDirection: String
+}
+
+input PaginationInput {
+  page: Int! = 1
+  pageSize: Int! = 10
+}
+
+type Mutation {
+  register(input: RegisterInput!): RegisterResponse!
+  login(input: LoginInput!): LoginResponse!
+  updateProfile(input: UpdateProfileInput!): UserResponse!
+  followUser(userId: String!): Boolean!
+  unfollowUser(userId: String!): Boolean!
+  saveRecipe(recipeId: String!): Boolean!
+  unsaveRecipe(recipeId: String!): Boolean!
+  createRecipe(input: CreateRecipeInput!): RecipeResponse!
+  updateRecipe(input: UpdateRecipeInput!): RecipeResponse!
+  removeRecipe(id: String!): Boolean!
+  rateRecipe(input: RateRecipeInput!): RecipeRatingResponse!
+  addComment(input: CommentInput!): CommentResponse!
+  updateComment(input: UpdateCommentInput!): CommentResponse!
+  removeComment(id: String!): Boolean!
+}
+
+input RegisterInput {
+  username: String!
+  email: String!
+  password: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input UpdateProfileInput {
+  username: String
+  bio: String
+  avatarUrl: String
+}
+
+input CreateRecipeInput {
+  title: String!
+  description: String
+  prepTime: Int
+  cookTime: Int
+  servings: Int
+  ingredients: [RecipeIngredientInput!]!
+  instructions: [InstructionInput!]!
+  tagNames: [String!]
+  isPublic: Boolean! = true
+}
+
+input RecipeIngredientInput {
+  id: String
+  name: String!
+  quantity: Float
+  unit: String
+  note: String
+}
+
+input InstructionInput {
+  id: String
+  description: String!
+  step: Int!
+}
+
+input UpdateRecipeInput {
+  title: String
+  description: String
+  prepTime: Int
+  cookTime: Int
+  servings: Int
+  ingredients: [RecipeIngredientInput!]
+  instructions: [InstructionInput!]
+  tagNames: [String!]
+  isPublic: Boolean = true
+  id: String!
+}
+
+input RateRecipeInput {
+  recipeId: String!
+  score: Int!
+  review: String
+}
+
+input CommentInput {
+  recipeId: String!
+  content: String!
+}
+
+input UpdateCommentInput {
+  id: String!
+  content: String!
+}

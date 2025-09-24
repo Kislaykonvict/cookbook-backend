@@ -7,9 +7,11 @@ import { RecipeModule } from './recipe/recipe.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaService } from './utils/prisma/prisma.service';
 import { PrismaModule } from './utils/prisma/prisma.module';
+import { AppGraphQLModule } from './graphql/graphql.module';
 
 @Module({
   imports: [
+    AppGraphQLModule,
     AuthModule,
     UserModule,
     RecipeModule,

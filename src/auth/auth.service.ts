@@ -1,35 +1,13 @@
-// import { Injectable } from '@nestjs/common';
-// import { CreateAuthInput } from './dto/create-auth.input';
-// import { UpdateAuthInput } from './dto/update-auth.input';
-
-// @Injectable()
-// export class AuthService {
-//   create(createAuthInput: CreateAuthInput) {
-//     return 'This action adds a new auth';
-//   }
-
-//   findAll() {
-//     return `This action returns all auth`;
-//   }
-
-//   findOne(id: number) {
-//     return `This action returns a #${id} auth`;
-//   }
-
-//   update(id: number, updateAuthInput: UpdateAuthInput) {
-//     return `This action updates a #${id} auth`;
-//   }
-
-//   remove(id: number) {
-//     return `This action removes a #${id} auth`;
-//   }
-// }
-
-
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from 'src/utils/prisma/prisma.service';
-import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { JwtPayload, LoginResponse } from 'src/utils/types/interfaces';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -38,35 +16,73 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(email: string, pass: string) {
+  async validateUser(
+    email: string,
+    password: string,
+  ): Promise<Omit<User, 'password'>> {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) return null;
-    const matches = await bcrypt.compare(pass, user.password);
-    if (!matches) return null;
-    return user;
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const { password: _, ...result } = user;
+    return result;
   }
 
-  async login(user: any) {
-    const payload = {
-      sub: user.id,
-      username: user.username,
-      email: user.email,
-    };
-    return {
-      accessToken: this.jwtService.sign(payload),
-      user,
-    };
-  }
+  // async login(user: Omit<User, 'password'>): Promise<LoginResponse> {
+  //   const payload = { sub: user.id, email: user.email };
+  //   return {
+  //     accessToken: this.jwtService.sign(payload),
+  //     user,
+  //   };
+  // }
 
-  async register(username: string, email: string, password: string) {
-    const hashed = await bcrypt.hash(password, 10);
+  async login(user: Omit<User, 'password'>): Promise<LoginResponse> {
+  const payload = { 
+    sub: user.id, 
+    email: user.email,
+    username: user.username  // Add this line if you need username in your JWT
+  };
+  return {
+    accessToken: this.jwtService.sign(payload),
+    user,  // This is the full user object (without password) that will be returned immediately
+  };
+}
+
+  async register(
+    username: string,
+    email: string,
+    password: string,
+  ): Promise<Omit<User, 'password'>> {
+    // Check if user exists
+    const existingUser = await this.prisma.user.findFirst({
+      where: {
+        OR: [{ email }, { username }],
+      },
+    });
+
+    if (existingUser) {
+      throw new ConflictException(
+        'User with this email or username already exists',
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const user = await this.prisma.user.create({
       data: {
         username,
         email,
-        password: hashed,
+        password: hashedPassword,
       },
     });
-    return user;
+
+    const { password: _, ...result } = user;
+    return result;
   }
 }
